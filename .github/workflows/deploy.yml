@@ -1,0 +1,37 @@
+name: Deploy to New Server
+
+on:
+  repository_dispatch:
+    types: [new_server]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ansible
+        run: |
+          sudo apt update
+          sudo apt install -y software-properties-common
+          sudo apt-add-repository --yes --update ppa:ansible/ansible
+          sudo apt install -y ansible
+
+      - name: Configure SSH Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+      - name: Create inventory
+        run: |
+          echo "[newserver]" > inventory
+          echo "${{ github.event.client_payload.ip || secrets.SERVER_IP }}" >> inventory
+
+      - name: Run playbook
+        run: |
+          ansible-playbook -i inventory playbook.yml \
+            --user "${{ secrets.SERVER_USER }}" \
+            --ssh-extra-args="-o StrictHostKeyChecking=no"
