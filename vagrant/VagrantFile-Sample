@@ -1,0 +1,33 @@
+
+$config= <<-'CONFIG'
+cat /home/vagrant/.ssh/my_key.pub >> /home/vagrant/.ssh/authorized_keys
+CONFIG
+
+$action = <<-'SCRIPT'
+echo " activate github webhook and run actions! "
+date > /etc/vagrant_provisioned_at
+curl -X POST \
+-H "Accept: application/vnd.github.v3+json" \
+-H "Authorization: token YOUR_GH_TOKEN" \
+https://api.github.com/repos/YOUR_USER/YOUR_REPO/dispatches \
+-d '{"event_type": "vagrant_up"}'
+SCRIPT
+
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "your-vm-image"
+
+  (1..1).each do |i|
+    config.vm.define "node#{i}" do |node|
+      node.vm.hostname = "node#{i}"
+      node.vm.network "private_network", ip: "192.168.56.1#{i}"
+      node.vm.provision "file", source: "./ssh-keys/id_rsa.pub", destination: "~/.ssh/my_key.pub"
+      node.vm.provision "shell", inline: $config
+      node.vm.provision "shell", inline: $action
+      node.vm.provider "virtualbox" do |vb|
+        vb.memory = 1024
+        vb.cpus = 1
+      end
+    end
+  end
+end
