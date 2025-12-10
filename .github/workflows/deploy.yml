@@ -12,6 +12,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: get_path
+        run: pwd 
+
       - name: Install Ansible
         run: |
           sudo apt update
@@ -24,13 +27,9 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
 
-      - name: Create inventory
-        run: |
-          echo "vagrant" > ../../ansible/inventory
-          echo "${{ github.event.client_payload.ip || secrets.SERVER_IP }}" >> ../../ansible/inventory
 
       - name: Run playbook
         run: |
-          ansible-playbook playbook.yml \
+          ansible-playbook ./playbooks/defaults/default.yml \
             --user "${{ secrets.SERVER_USER }}" \
             --ssh-extra-args="-o StrictHostKeyChecking=no"
