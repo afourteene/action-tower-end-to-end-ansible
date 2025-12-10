@@ -1,5 +1,5 @@
 vagrant:
   hosts:
     node1:
-      ansible_host : 192.168.56.11
+      ansible_host : "${{ github.event.client_payload.ip }}"
 

@@ -6,7 +6,7 @@ on:
 
 
 jobs:
-  deploy:
+  install_requisites:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -18,7 +18,6 @@ jobs:
           sudo apt install -y software-properties-common
           sudo apt-add-repository --yes --update ppa:ansible/ansible
           sudo apt install -y ansible
-
       - name: Configure SSH Key
         run: |
           mkdir -p ~/.ssh
@@ -27,8 +26,8 @@ jobs:
 
       - name: Create inventory
         run: |
-          echo "vagrant" > ../ansible/inventory
-          echo "${{ github.event.client_payload.ip || secrets.SERVER_IP }}" >> ../ansible/inventory
+          echo "vagrant" > ../../ansible/inventory
+          echo "${{ github.event.client_payload.ip || secrets.SERVER_IP }}" >> ../../ansible/inventory
 
       - name: Run playbook
         run: |
