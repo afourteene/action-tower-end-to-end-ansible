@@ -36,7 +36,7 @@ jobs:
 
       - name: Run playbook
         run: |
-          ansible-playbook ./ansible/playbooks/default.yml \
+          ansible-playbook ./playbooks/default.yml \
             --user "${{ secrets.SERVER_USER }}" \
             --ssh-extra-args="-o StrictHostKeyChecking=no"
 
