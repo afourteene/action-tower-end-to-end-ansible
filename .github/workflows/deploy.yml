@@ -33,6 +33,6 @@ jobs:
 
       - name: Run playbook
         run: |
-          ansible-playbook "$GITHUB_WORKSPACE/ansible/playbooks/defaults/default.yml" \
+          ansible-playbook "$GITHUB_WORKSPACE/ansible/playbooks/default.yml" \
             --user "${{ secrets.SERVER_USER }}" \
             --ssh-extra-args="-o StrictHostKeyChecking=no"
