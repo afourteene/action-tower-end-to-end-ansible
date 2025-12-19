@@ -1,7 +1,7 @@
 ---
 
 - name: Include default role
-  hosts: node
+  hosts: vagrant
   become: true
   roles:
     - default
