@@ -15,9 +15,6 @@ jobs:
       - name: get_ip
         run: echo "${{ github.event.client_payload.ip }}"
 
-      - name: get_path
-        run: pwd 
-
 
       - name: Install Ansible
         run: |
@@ -31,11 +28,10 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
 
-      - name: change_directory
-        run: cd $GITHUB_WORKSPACE/ansible && pwd
 
       - name: Run playbook
         run: |
+          cd $GITHUB_WORKSPACE/ansible && pwd
           ansible-playbook ./playbooks/default.yml \
             --user "${{ secrets.SERVER_USER }}" \
             --ssh-extra-args="-o StrictHostKeyChecking=no"
