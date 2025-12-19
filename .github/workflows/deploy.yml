@@ -8,8 +8,7 @@ on:
 jobs:
   install_requisites:
     runs-on: ubuntu-latest
-    env:
-      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,11 +28,11 @@ jobs:
       - name: Configure SSH Key
         run: |
           mkdir -p ~/.ssh
-          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          
+
       - name: change_directory
-        run: cd $GITHUB_WORKSPACE/ansible
+        run: cd $GITHUB_WORKSPACE/ansible && pwd
 
       - name: Run playbook
         run: |
