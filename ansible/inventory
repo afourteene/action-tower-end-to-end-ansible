@@ -1,5 +1,4 @@
 vagrant:
   hosts:
     node1:
-      ansible_host : "${{ github.event.client_payload.ip }}"
-
+      ansible_host : "{{ lookup('env', 'TARGET_IP') }}"
