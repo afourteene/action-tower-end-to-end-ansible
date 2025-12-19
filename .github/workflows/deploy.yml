@@ -10,10 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+      - name: get_ip
+        run: echo ${{ github.event.client_payload.ip }}
 
       - name: get_path
         run: pwd 
+
 
       - name: Install Ansible
         run: |
