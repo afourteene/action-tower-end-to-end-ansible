@@ -31,11 +31,13 @@ jobs:
           mkdir -p ~/.ssh
           echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-
+          
+      - name: change_directory
+        run: cd $GITHUB_WORKSPACE/ansible
 
       - name: Run playbook
         run: |
-          ansible-playbook "$GITHUB_WORKSPACE/ansible/playbooks/default.yml" \
+          ansible-playbook ./ansible/playbooks/default.yml \
             --user "${{ secrets.SERVER_USER }}" \
             --ssh-extra-args="-o StrictHostKeyChecking=no"
 
