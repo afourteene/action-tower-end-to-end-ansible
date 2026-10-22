@@ -4,72 +4,33 @@ on:
   repository_dispatch:
     types: [vagrant_up]
 
-
 jobs:
-
-  test_vm_connectivity:
+  deploy:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ${{ github.workspace }}/ansible
+        working-directory: ansible
     steps:
-      - name: Install Ansible
-        run: |
-          sudo apt update
-          sudo apt install -y software-properties-common
-          sudo apt-add-repository --yes --update ppa:ansible/ansible
-          sudo apt install -y ansible
-      - name: Configure SSH Key
-        env:
-          PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY  }}
-        run: |
-          mkdir -p ~/.ssh
-          echo "$PRIVATE_KEY" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Run playbook
-        env:
-          TARGET_IP: ${{ github.event.client_payload.ip }}
-        run: |
-          ansible all -m ping
-      
+      - uses: actions/checkout@v4
 
-  install_docker:
-    
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ${{ github.workspace }}/ansible
-    needs: test_vm_connectivity
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: get_ip
-        run: echo "${{ github.event.client_payload.ip }}"
-
+      - name: Install cloudflared
+        run: |
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o cloudflared
+          sudo install cloudflared /usr/local/bin/cloudflared
 
       - name: Install Ansible
-        run: |
-          sudo apt update
-          sudo apt install -y software-properties-common
-          sudo apt-add-repository --yes --update ppa:ansible/ansible
-          sudo apt install -y ansible
-      - name: Configure SSH Key
+        run: pipx install --include-deps ansible
+
+      - name: Configure SSH key
         env:
-          PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY  }}
+          PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
           mkdir -p ~/.ssh
           echo "$PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
 
+      - name: Test connectivity
+        run: ansible -i inventory.ini all -m ping
 
-      - name: Run playbook
-        env:
-          TARGET_IP: ${{ github.event.client_payload.ip }}
-        run: |
-          echo $TARGET_IP
-          ansible-playbook ./playbooks/default.yml 
-
-
+      - name: Install Docker
+        run: ansible-playbook -i inventory.ini playbooks/default.yml
