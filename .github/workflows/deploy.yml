@@ -1,6 +1,7 @@
 name: Deploy Docker By Ansible And Vagrant
 
 on:
+  workflow_dispatch:
   repository_dispatch:
     types: [vagrant_up]
 
