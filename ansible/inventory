@@ -1,4 +1,8 @@
 vagrant:
   hosts:
     node1:
-      ansible_host : "{{ lookup('env', 'TARGET_IP') }}"
+      ansible_host: 192.168.56.11
+    node2:
+      ansible_host: 192.168.56.12
+    node3:
+      ansible_host: 192.168.56.13

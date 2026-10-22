@@ -6,8 +6,12 @@ on:
 
 
 jobs:
+
   test_vm_connectivity:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/ansible
     steps:
       - name: Install Ansible
         run: |
@@ -32,7 +36,11 @@ jobs:
       
 
   install_docker:
+    
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/ansible
     needs: test_vm_connectivity
 
     steps:
@@ -62,7 +70,6 @@ jobs:
           TARGET_IP: ${{ github.event.client_payload.ip }}
         run: |
           echo $TARGET_IP
-          cd $GITHUB_WORKSPACE/ansible && pwd
           ansible-playbook ./playbooks/default.yml 
 
 

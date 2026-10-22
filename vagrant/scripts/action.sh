@@ -1,8 +1,10 @@
 #!/bin/bash
 
 echo "Triggering GitHub Actions via repository_dispatch..."
-IP=$(curl -s https://ipv4.icanhazip.com)
-echo "Current public IP is: $IP"
+
+
+
+
 status=$(curl -s -o /dev/null -w "%{http_code}" \
   -X POST https://api.github.com/repos/afourteene/action-tower-end-to-end-ansible/dispatches \
   -H "Accept: application/vnd.github.v3+json" \
