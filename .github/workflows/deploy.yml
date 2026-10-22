@@ -21,11 +21,6 @@ jobs:
 
       - name: Install Ansible
         run: pipx install --include-deps ansible
-
-      - name: Test connectivity in ansible directory
-        working-directory: ansible
-        run: ansible -i inventory all -m ping
-
       - name: Configure SSH key
         env:
           PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -33,6 +28,11 @@ jobs:
           mkdir -p ~/.ssh
           echo "$PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
+
+      - name: Debug key
+        run: |
+          ls -la ~/.ssh/
+          ssh-keygen -lf ~/.ssh/id_rsa
 
       - name: Test connectivity
         run: ansible -i inventory.ini all -m ping
