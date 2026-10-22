@@ -20,7 +20,7 @@ jobs:
           sudo install cloudflared /usr/local/bin/cloudflared
 
       - name: Install Ansible
-        run: pipx install --include-deps ansible
+        run: pipx install --force --include-deps ansible
       - name: Configure SSH key
         env:
           PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -35,7 +35,8 @@ jobs:
           ssh-keygen -lf ~/.ssh/id_rsa
 
       - name: Test connectivity
-        run: ansible -i inventory.ini all -m ping
+        working-directory: ansible
+        run: ansible -i inventory all -m ping
 
       - name: Install Docker
-        run: ansible-playbook -i inventory.ini playbooks/default.yml
+        run: ansible-playbook -i inventory playbooks/default.yml
