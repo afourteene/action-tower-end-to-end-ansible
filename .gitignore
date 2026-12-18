@@ -209,3 +209,5 @@ __marimo__/
 vagrant/VagrantFile
 vagrant/ssh-keys/*
 vagrant/.vagrant/
+ansible/ineventory
+.github/workflows/ssh-test.yml
